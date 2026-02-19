@@ -1,0 +1,110 @@
+              ┌──────────────┐
+              │    USER      │
+              └──────┬───────┘
+                     ▼
+           ┌────────────────────┐
+           │   ORCHESTRATOR     │
+           │   searchChain.ts   │
+           └─────────┬──────────┘
+                     ▼
+           ┌────────────────────┐
+           │       ROUTER       │
+           └─────────┬──────────┘
+                     ▼
+         ┌───────────┴────────────┐
+         ▼                        ▼
+   ┌─────────────┐          ┌─────────────┐
+   │  DIRECT AI  │          │   WEB AI    │
+   │  (LLM only) │          │ (Search+LLM)│
+   └─────────────┘          └─────────────┘
+         ▼                        ▼
+         └───────────┬────────────┘
+                     ▼
+           ┌────────────────────┐
+           │  VALIDATION GUARD  │
+           └─────────┬──────────┘
+                     ▼
+              ┌──────────────┐
+              │ FINAL OUTPUT │
+              └──────────────┘
+
+
+                searchChain.ts
+                       │
+          ┌────────────┴────────────┐
+          ▼                         ▼
+  routeStrategy.ts           finalValidate.ts
+          │
+          ▼
+        branch
+   ┌──────────────┐
+   ▼              ▼
+directPipeline   webPipeline
+                      │
+          ┌───────────┼───────────┐
+          ▼           ▼           ▼
+     webSearch.ts  openUrl.ts  summarize.ts
+                                  │
+                                  ▼
+                               models.ts
+
+
+
+
+| File           | Peran              |
+| -------------- | ------------------ |
+| searchChain    | Pengatur utama     |
+| routeStrategy  | Penentu jalur      |
+| directPipeline | Jawab langsung     |
+| webPipeline    | Cari & rangkum     |
+| summarize      | Ringkas teks       |
+| finalValidate  | Validasi akhir     |
+| webSearch      | Cari link          |
+| openUrl        | Ambil konten       |
+| models         | Sediakan LLM       |
+| schemas        | Jaga struktur data |
+
+
+┌──────────────────────────────────────────────┐
+│              PRESENTATION LAYER              │
+│----------------------------------------------│
+│  - API Route / Controller                    │
+│  - runSearch()                               │
+└─────────────────────────┬────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────┐
+│             ORCHESTRATION LAYER             │
+│----------------------------------------------│
+│  searchChain.ts                              │
+│    ├── routerStep (routeStrategy.ts)         │
+│    ├── branch                                │
+│    │     ├── webPath (webPipeline.ts)        │
+│    │     └── directPath (directPipeline.ts)  │
+│    └── finalValidateAndPolish                │
+└─────────────────────────┬────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────┐
+│              AI PROCESSING LAYER            │
+│----------------------------------------------│
+│  directPipeline.ts                           │
+│  webPipeline.ts                              │
+│      ├── ComposeStep                         │
+│      └── summarize.ts                        │
+│                                              │
+│  models.ts (LLM Instance)                    │
+└─────────────────────────┬────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────┐
+│         UTILITY / INFRASTRUCTURE LAYER      │
+│----------------------------------------------│
+│  webSearch.ts                                │
+│  openUrl.ts                                  │
+│  schemas.ts                                  │
+│  clip(), normalizeSummary(), extractJson()   │
+└──────────────────────────────────────────────┘
+
+
+
